@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusBoard — Task & Workflow Manager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Authentication View -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-header">
+        <div class="brand-mark" aria-hidden="true">FB</div>
+        <div>
+          <h1>FocusBoard</h1>
+          <p class="subtitle">Organize tasks, track priorities, and ship faster.</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="tab-btn active" type="button" role="tab" aria-selected="true">
+          Sign In
+        </button>
+        <button id="tab-register" class="tab-btn" type="button" role="tab" aria-selected="false">
+          Create Account
+        </button>
+      </div>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div id="name-field" class="field hidden">
+          <label for="auth-name">Full Name</label>
+          <input id="auth-name" name="name" type="text" placeholder="Alex Rivera" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" placeholder="alex@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" placeholder="At least 6 characters" autocomplete="current-password" required />
+        </div>
+
+        <p id="auth-error" class="form-error hidden" role="alert"></p>
+
+        <button id="auth-submit" class="btn btn-primary btn-full" type="submit">
+          Sign In
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Workspace View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark small" aria-hidden="true">FB</div>
+        <div>
+          <span class="brand-title">FocusBoard</span>
+          <span id="user-greeting" class="user-greeting"></span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle color theme">
+          Theme
+        </button>
+        <button id="new-task-btn" class="btn btn-primary" type="button">
+          + New Task
+        </button>
+        <button id="logout-btn" class="btn btn-ghost" type="button">
+          Sign Out
+        </button>
+      </div>
+    </header>
+
+    <section class="container">
+      <!-- Stats Row -->
+      <div class="stats-grid" aria-label="Task summary">
+        <article class="stat-card">
+          <span class="stat-label">Total Tasks</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">To Do</span>
+          <strong id="stat-todo" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">In Progress</span>
+          <strong id="stat-progress" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Completed</span>
+          <div class="stat-row">
+            <strong id="stat-done" class="stat-value">0</strong>
+            <span id="stat-overdue" class="overdue-pill hidden">0 overdue</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Filter & View Controls -->
+      <div class="toolbar">
+        <div class="toolbar-filters">
+          <input
+            id="filter-search"
+            class="search-input"
+            type="search"
+            placeholder="Search tasks by title or notes..."
+            aria-label="Search tasks"
+          />
+          <select id="filter-status" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="filter-priority" aria-label="Filter by priority">
+            <option value="">All Priorities</option>
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
+          </select>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Layout mode">
+          <button id="view-board" class="view-btn active" type="button">Board</button>
+          <button id="view-list" class="view-btn" type="button">List</button>
+        </div>
+      </div>
+
+      <!-- Board & List Container -->
+      <section id="tasks-container" aria-live="polite"></section>
+    </section>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">New Task</h2>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="task-form" class="modal-form" novalidate>
+        <input id="task-id" type="hidden" />
+
+        <div class="field">
+          <label for="task-title">Title</label>
+          <input id="task-title" type="text" maxlength="120" placeholder="e.g., Ship sprint release notes" required />
+        </div>
+
+        <div class="field">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3" maxlength="2000" placeholder="Optional details, acceptance criteria, or links..."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="task-due">Due Date</label>
+            <input id="task-due" type="date" />
+          </div>
+        </div>
+
+        <p id="task-error" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-actions">
+          <button id="modal-cancel" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="task-save" class="btn btn-primary" type="submit">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
